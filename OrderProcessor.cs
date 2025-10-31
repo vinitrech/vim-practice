@@ -132,37 +132,13 @@ namespace ShopApp.Services
         }
     }
 
-    public interface ILogger
-    {
-        void Log(string message);
-    }
-
-    public interface IPaymentGateway
-    {
-        bool Charge(Order order);
-        void Refund(Order order);
-    }
-
-    public interface IEmailService
-    {
-        void SendConfirmation(string email);
-        void SendCancellation(string email);
-        void SendHighValueNotification(string email, decimal total);
-    }
-
-    public interface IInventoryService
-    {
-        bool CheckStock(Order order);
-        void Deduct(Order order);
-        void Restock(Order order);
-    }
-
     public class Order
     {
         public int Id { get; set; }
         public string CustomerEmail { get; set; }
         public decimal Total { get; set; }
         public string Status { get; set; }
+        DateTime createdAt
     }
 
     public class OrderResult
