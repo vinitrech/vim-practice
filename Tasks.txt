@@ -1,0 +1,47 @@
+🪓 1. Deleting & Moving
+
+Delete the entire ArchiveCompletedOrders method (use dap or da{).
+
+Move the BulkCancel method above BulkProcess using visual line mode (V, d, p).
+
+Delete all comments if there are any (use / to search).
+
+🧱 2. Copy/Paste
+
+Copy (yy) the body of Cancel() and paste it inside a new method called CancelAndNotify().
+
+In that new method, after refunding, add a call to _emailService.SendHighValueNotification(order.CustomerEmail, order.Total);.
+
+🪄 3. Refactoring Text
+
+Change all occurrences of "Completed" to "Done" (:%s/Completed/Done/g).
+
+Rename the private method Archive to _archive (using /Archive, then cw to change word).
+
+Replace all _logger.Log calls with _logger.Info.
+
+🎯 4. Structural Motions
+
+Use { and } to jump between code blocks.
+
+Use ]] and [[ to jump between methods.
+
+Use * and # to search for usages of order.
+
+🧩 5. Multi-line Editing
+
+Add a new parameter DateTime createdAt to the Order class, and update constructors accordingly.
+
+Use blockwise visual mode (Ctrl+v) to add public DateTime CreatedAt { get; set; } below all existing properties.
+
+🔁 6. Extraction & Duplication
+
+Duplicate the CalculateTotal method (use yap then p).
+
+Rename the copy to CalculateAverage and change .Sum(o => o.Total) to .Average(o => o.Total).
+
+💡 7. Combining Motions
+
+From the top, jump to the next interface definition (/interface + n).
+
+Yank all interface declarations into a new file (:new Interfaces.cs, then p).
