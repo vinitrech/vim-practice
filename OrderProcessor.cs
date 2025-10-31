@@ -28,24 +28,24 @@ namespace ShopApp.Services
             if (order == null)
                 throw new ArgumentNullException(nameof(order));
 
-            _logger.Log($"Starting processing for order {order.Id}");
+            _logger.Info($"Starting processing for order {order.Id}");
 
             if (!_inventoryService.CheckStock(order))
             {
-                _logger.Log($"Order {order.Id} failed: Out of stock");
+                _logger.Info($"Order {order.Id} failed: Out of stock");
                 return new OrderResult(false, "Out of stock");
             }
 
             if (!_paymentGateway.Charge(order))
             {
-                _logger.Log($"Order {order.Id} failed: Payment declined");
+                _logger.Info($"Order {order.Id} failed: Payment declined");
                 return new OrderResult(false, "Payment declined");
             }
 
             _inventoryService.Deduct(order);
             _emailService.SendConfirmation(order.CustomerEmail);
 
-            _logger.Log($"Order {order.Id} processed successfully");
+            _logger.Info($"Order {order.Id} processed successfully");
 
             return new OrderResult(true, "Success");
         }
@@ -55,9 +55,22 @@ namespace ShopApp.Services
             if (order == null)
                 throw new ArgumentNullException(nameof(order));
 
-            _logger.Log($"Cancelling order {order.Id}");
+            _logger.Info($"Cancelling order {order.Id}");
 
             _paymentGateway.Refund(order);
+            _inventoryService.Restock(order);
+            _emailService.SendCancellation(order.CustomerEmail);
+        }
+
+        public void CancelAndNotify(Order order)
+        {
+            if (order == null)
+                throw new ArgumentNullException(nameof(order));
+
+            _logger.Info($"Cancelling order {order.Id}");
+
+            _paymentGateway.Refund(order);
+            _emailService.SendHighValueNotification(order.CustomerEmail, order.total);
             _inventoryService.Restock(order);
             _emailService.SendCancellation(order.CustomerEmail);
         }
@@ -91,7 +104,7 @@ namespace ShopApp.Services
                 }
                 catch (Exception ex)
                 {
-                    _logger.Log($"Error processing order {order.Id}: {ex.Message}");
+                    _logger.Info($"Error processing order {order.Id}: {ex.Message}");
                 }
             }
         }
@@ -115,21 +128,35 @@ namespace ShopApp.Services
             }
         }
 
-        public void ArchiveCompletedOrders(IEnumerable<Order> orders)
+        private void _archive(Order order)
         {
-            foreach (var order in orders)
-            {
-                if (order.Status == "Completed")
-                {
-                    Archive(order);
-                }
-            }
+            _logger.Info($"Archiving order {order.Id}");
         }
+    }
 
-        private void Archive(Order order)
-        {
-            _logger.Log($"Archiving order {order.Id}");
-        }
+    public interface ILogger
+    {
+        void Log(string message);
+    }
+
+    public interface IPaymentGateway
+    {
+        bool Charge(Order order);
+        void Refund(Order order);
+    }
+
+    public interface IEmailService
+    {
+        void SendConfirmation(string email);
+        void SendCancellation(string email);
+        void SendHighValueNotification(string email, decimal total);
+    }
+
+    public interface IInventoryService
+    {
+        bool CheckStock(Order order);
+        void Deduct(Order order);
+        void Restock(Order order);
     }
 
     public class Order
@@ -138,7 +165,6 @@ namespace ShopApp.Services
         public string CustomerEmail { get; set; }
         public decimal Total { get; set; }
         public string Status { get; set; }
-        DateTime createdAt
     }
 
     public class OrderResult

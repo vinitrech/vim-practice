@@ -14,8 +14,6 @@ In that new method, after refunding, add a call to _emailService.SendHighValueNo
 
 🪄 3. Refactoring Text
 
-Change all occurrences of "Completed" to "Done" (:%s/Completed/Done/g).
-
 Rename the private method Archive to _archive (using /Archive, then cw to change word).
 
 Replace all _logger.Log calls with _logger.Info.
